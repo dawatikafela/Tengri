@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>টেংরি গোরস্থান ব্যবস্থাপনা</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+        
+        * {
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            padding-bottom: 20px;
+        }
+        
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .screen {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .logo-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        
+        .app-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: var(--primary);
+        }
+        
+        .form-control, .btn {
+            border-radius: var(--radius);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #27ae60);
+            border: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            border: none;
+        }
+        
+        .card {
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: none;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease;
+        }
+        
+        .card:active {
+            transform: scale(0.98);
+        }
+        
+        .card-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+        
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .search-bar {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .search-bar input {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        
+        .search-bar button {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 15px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .member-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ddd;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #777;
+            overflow: hidden;
+        }
+        
+        .member-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .member-info {
+            flex: 1;
+        }
+        
+        .payment-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-btn {
+            width: 60px;
+            height: 30px;
+            background: #ddd;
+            border-radius: 30px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .toggle-btn.active {
+            background: var(--success);
+        }
+        
+        .toggle-knob {
+            width: 26px;
+            height: 26px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-btn.active .toggle-knob {
+            left: 32px;
+        }
+        
+        .history-item {
+            padding: 15px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            background: #f1f1f1;
+            border-radius: var(--radius);
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+        
+        .tab.active {
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .profile-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .template-preview {
+            border: 1px dashed #ccc;
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .id-card {
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            background: white;
+        }
+        
+        .id-card-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .id-card-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 5px;
+            margin: 0 auto 10px;
+            background: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .id-card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .id-card-details {
+            margin-top: 15px;
+        }
+        
+        .id-card-field {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .id-card-label {
+            font-weight: bold;
+            min-width: 120px;
+        }
+        
+        .receipt {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 5px;
+            background: white;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .receipt-details {
+            margin-bottom: 15px;
+        }
+        
+        .receipt-field {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .month-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .month-btn {
+            padding: 10px;
+            text-align: center;
+            background: #f1f1f1;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .month-btn.active {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .year-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .receipt-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .test-account {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .payment-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .payment-status.paid {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .payment-status.pending {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .donation-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            background: #f1f1f1;
+            border-radius: var(--radius);
+            padding: 5px;
+        }
+        
+        .donation-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--radius);
+            cursor: pointer;
+        }
+        
+        .donation-tab.active {
+            background: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .searchable-select {
+            position: relative;
+        }
+        
+        .searchable-select input {
+            margin-bottom: 10px;
+        }
+        
+        .searchable-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .searchable-option {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        
+        .searchable-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Login Screen -->
+        <div id="login-screen" class="screen active">
+            <div class="logo-container">
+                <div class="logo">TG</div>
+                <div class="app-name">টেংরি গোরস্থান ব্যবস্থাপনা</div>
+            </div>
+            
+            <div class="card p-4">
+                <h4 class="text-center mb-4">অ্যাডমিন লগইন</h4>
+                <div class="mb-3">
+                    <label class="form-label">ইমেইল</label>
+                    <input type="email" class="form-control" id="login-email" placeholder="আপনার ইমেইল দিন" value="admin@tengri.com">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">পাসওয়ার্ড</label>
+                    <input type="password" class="form-control" id="login-password" placeholder="আপনার পাসওয়ার্ড দিন" value="admin123">
+                </div>
+                <button class="btn btn-primary w-100" onclick="login()" id="login-button">
+                    <span id="login-text">লগ ইন</span>
+                    <span id="login-spinner" class="loading-spinner" style="display:none;"></span>
+                </button>
+                <div id="login-error" class="text-danger mt-2 text-center" style="display:none;"></div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="#" onclick="showResetPassword()">পাসওয়ার্ড ভুলে গেছেন?</a>
+            </div>
+        </div>
+        
+        <!-- Password Reset Screen -->
+        <div id="reset-password-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('login-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">পাসওয়ার্ড রিসেট</h4>
+            </div>
+            
+            <div class="card p-4">
+                <div class="mb-3">
+                    <label class="form-label">ইমেইল</label>
+                    <input type="email" class="form-control" id="reset-email" placeholder="আপনার ইমেইল দিন">
+                </div>
+                <button class="btn btn-primary w-100" onclick="resetPassword()" id="reset-button">
+                    <span id="reset-text">রিসেট লিংক পাঠান</span>
+                    <span id="reset-spinner" class="loading-spinner" style="display:none;"></span>
+                </button>
+                <div id="reset-message" class="mt-2 text-center" style="display:none;"></div>
+            </div>
+        </div>
+        
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="m-0">টেংরি গোরস্থান</h4>
+                <!-- Removed logout button from home screen -->
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card" onclick="showScreen('member-list-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h6>সকল সদস্য</h6>
+                </div>
+                <div class="feature-card" onclick="showScreen('add-member-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h6>সদস্য যোগ করুন</h6>
+                </div>
+                <div class="feature-card" onclick="showScreen('monthly-fee-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h6>মাসিক ফি</h6>
+                </div>
+                <div class="feature-card" onclick="showScreen('donation-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-donate"></i>
+                    </div>
+                    <h6>দান</h6>
+                </div>
+                <div class="feature-card" onclick="showScreen('history-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h6>ইতিহাস</h6>
+                </div>
+                <div class="feature-card" onclick="showScreen('settings-screen')">
+                    <div class="feature-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <h6>সেটিংস</h6>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Member List Screen -->
+        <div id="member-list-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">সদস্য তালিকা</h4>
+            </div>
+            
+            <div class="search-bar">
+                <input type="text" class="form-control" id="member-search" placeholder="নাম, আইডি বা ফোন দিয়ে খুঁজুন" onkeyup="filterMembers()">
+                <button class="btn btn-primary" onclick="filterMembers()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            
+            <div class="filter-options">
+                <select class="form-select" id="filter-union" onchange="filterMembers()">
+                    <option value="">সব ইউনিয়ন</option>
+                    <!-- Options will be populated dynamically -->
+                </select>
+                <select class="form-select" id="filter-ward" onchange="filterMembers()">
+                    <option value="">সব ওয়ার্ড</option>
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+            
+            <div id="member-list-container" class="member-list">
+                <!-- Member list will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Add Member Screen -->
+        <div id="add-member-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">নতুন সদস্য যোগ করুন</h4>
+            </div>
+            
+            <div class="card p-3">
+                <div class="mb-3">
+                    <label class="form-label">নাম *</label>
+                    <input type="text" class="form-control" id="member-name" placeholder="পুরো নাম দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">পিতার নাম</label>
+                    <input type="text" class="form-control" id="member-father" placeholder="পিতার নাম দিন">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">গ্রাম</label>
+                        <input type="text" class="form-control" id="member-village" placeholder="গ্রাম">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">ইউনিয়ন</label>
+                        <input type="text" class="form-control" id="member-union" placeholder="ইউনিয়ন">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">ওয়ার্ড</label>
+                        <input type="text" class="form-control" id="member-ward" placeholder="ওয়ার্ড">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">উপজেলা</label>
+                        <input type="text" class="form-control" id="member-upazila" placeholder="উপজেলা">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ফোন নম্বর</label>
+                    <input type="tel" class="form-control" id="member-phone" placeholder="ফোন নম্বর দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">সদস্য আইডি *</label>
+                    <input type="text" class="form-control" id="member-id" placeholder="সদস্য আইডি দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">রক্তের গ্রুপ</label>
+                    <select class="form-select" id="member-blood">
+                        <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ফটো URL</label>
+                    <input type="url" class="form-control" id="member-photo" placeholder="ফটো URL দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">নোট</label>
+                    <textarea class="form-control" id="member-notes" rows="3" placeholder="কোনো নোট যোগ করুন"></textarea>
+                </div>
+                <button class="btn btn-primary w-100" onclick="addMember()">সদস্য যোগ করুন</button>
+            </div>
+        </div>
+        
+        <!-- Member Profile Screen -->
+        <div id="member-profile-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('member-list-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">সদস্য প্রোফাইল</h4>
+            </div>
+            
+            <div class="card p-3 mb-3">
+                <div class="text-center mb-3">
+                    <div class="member-avatar mx-auto" id="profile-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h4 id="profile-name"></h4>
+                    <p class="text-muted" id="profile-id"></p>
+                </div>
+                
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <strong>পিতার নাম:</strong> <span id="profile-father"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>ফোন:</strong> <span id="profile-phone"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>গ্রাম:</strong> <span id="profile-village"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>ইউনিয়ন:</strong> <span id="profile-union"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>ওয়ার্ড:</strong> <span id="profile-ward"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>উপজেলা:</strong> <span id="profile-upazila"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>রক্তের গ্রুপ:</strong> <span id="profile-blood"></span>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <strong>সদস্য আইডি:</strong> <span id="profile-member-id"></span>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <button class="btn btn-primary flex-fill" onclick="editMember()">সম্পাদনা</button>
+                    <button class="btn btn-danger flex-fill" onclick="deleteMember()">মুছুন</button>
+                    <button class="btn btn-success flex-fill" onclick="generateIDCard()">আইডি কার্ড</button>
+                </div>
+            </div>
+            
+            <h5>মাসিক ফি ইতিহাস</h5>
+            <div class="mb-3">
+                <select class="form-select" id="profile-year-filter" onchange="loadMemberPaymentHistory()">
+                    <!-- Years will be populated dynamically -->
+                </select>
+            </div>
+            <div id="profile-payment-history">
+                <!-- Payment history will be populated here -->
+            </div>
+            
+            <h5 class="mt-4">দানের ইতিহাস</h5>
+            <div id="profile-donation-history">
+                <!-- Donation history will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Edit Member Screen -->
+        <div id="edit-member-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('member-profile-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">সদস্য সম্পাদনা</h4>
+            </div>
+            
+            <div class="card p-3">
+                <div class="mb-3">
+                    <label class="form-label">নাম *</label>
+                    <input type="text" class="form-control" id="edit-member-name" placeholder="পুরো নাম দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">পিতার নাম</label>
+                    <input type="text" class="form-control" id="edit-member-father" placeholder="পিতার নাম দিন">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">গ্রাম</label>
+                        <input type="text" class="form-control" id="edit-member-village" placeholder="গ্রাম">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">ইউনিয়ন</label>
+                        <input type="text" class="form-control" id="edit-member-union" placeholder="ইউনিয়ন">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <label class="form-label">ওয়ার্ড</label>
+                        <input type="text" class="form-control" id="edit-member-ward" placeholder="ওয়ার্ড">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">উপজেলা</label>
+                        <input type="text" class="form-control" id="edit-member-upazila" placeholder="উপজেলা">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ফোন নম্বর</label>
+                    <input type="tel" class="form-control" id="edit-member-phone" placeholder="ফোন নম্বর দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">সদস্য আইডি *</label>
+                    <input type="text" class="form-control" id="edit-member-id" placeholder="সদস্য আইডি দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">রক্তের গ্রুপ</label>
+                    <select class="form-select" id="edit-member-blood">
+                        <option value="">রক্তের গ্রুপ নির্বাচন করুন</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">ফটো URL</label>
+                    <input type="url" class="form-control" id="edit-member-photo" placeholder="ফটো URL দিন">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">নোট</label>
+                    <textarea class="form-control" id="edit-member-notes" rows="3" placeholder="কোনো নোট যোগ করুন"></textarea>
+                </div>
+                <button class="btn btn-primary w-100" onclick="updateMember()">আপডেট করুন</button>
+            </div>
+        </div>
+        
+        <!-- Monthly Fee Screen -->
+        <div id="monthly-fee-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">মাসিক ফি</h4>
+            </div>
+            
+            <div class="card p-3 mb-3">
+                <div class="mb-3">
+                    <label class="form-label">মাস ও বছর নির্বাচন করুন</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <select class="form-select" id="fee-month">
+                                <option value="জানুয়ারি">জানুয়ারি</option>
+                                <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+                                <option value="মার্চ">মার্চ</option>
+                                <option value="এপ্রিল">এপ্রিল</option>
+                                <option value="মে">মে</option>
+                                <option value="জুন">জুন</option>
+                                <option value="জুলাই">জুলাই</option>
+                                <option value="আগস্ট">আগস্ট</option>
+                                <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+                                <option value="অক্টোবর">অক্টোবর</option>
+                                <option value="নভেম্বর">নভেম্বর</option>
+                                <option value="ডিসেম্বর">ডিসেম্বর</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select class="form-select" id="fee-year">
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="payment-toggle">
+                    <span>পেমেন্ট করা সদস্য দেখান</span>
+                    <div class="toggle-btn active" id="payment-toggle">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-center">
+                        <h5 class="mb-0" id="total-paid">0</h5>
+                        <small class="text-muted">মোট প্রদত্ত</small>
+                    </div>
+                    <div class="text-center">
+                        <h5 class="mb-0" id="total-pending">0</h5>
+                        <small class="text-muted">বাকি</small>
+                    </div>
+                    <div class="text-center">
+                        <h5 class="mb-0" id="total-amount">৳ 0</h5>
+                        <small class="text-muted">পরিমাণ</small>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success w-100" onclick="showScreen('make-payment-screen')">
+                    <i class="fas fa-money-bill me-2"></i> পেমেন্ট করুন
+                </button>
+            </div>
+            
+            <h6 class="mb-3" id="payment-list-title">পেমেন্ট করা সদস্য</h6>
+            
+            <div id="payment-list-container">
+                <!-- Payment list will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Make Payment Screen -->
+        <div id="make-payment-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('monthly-fee-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">পেমেন্ট করুন</h4>
+            </div>
+            
+            <div class="card p-3">
+                <div class="searchable-select">
+                    <label class="form-label">সদস্য নির্বাচন করুন *</label>
+                    <input type="text" class="form-control" id="payment-member-search" placeholder="সদস্য খুঁজুন" onkeyup="searchMembersForPayment()">
+                    <div id="payment-member-options" class="searchable-options"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">মাস ও বছর নির্বাচন করুন *</label>
+                    <div class="row">
+                        <div class="col-6">
+                            <select class="form-select" id="payment-for-month">
+                                <option value="জানুয়ারি">জানুয়ারি</option>
+                                <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+                                <option value="মার্চ">মার্চ</option>
+                                <option value="এপ্রিল">এপ্রিল</option>
+                                <option value="মে">মে</option>
+                                <option value="জুন">জুন</option>
+                                <option value="জুলাই">জুলাই</option>
+                                <option value="আগস্ট">আগস্ট</option>
+                                <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+                                <option value="অক্টোবর">অক্টোবর</option>
+                                <option value="নভেম্বর">নভেম্বর</option>
+                                <option value="ডিসেম্বর">ডিসেম্বর</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <select class="form-select" id="payment-for-year">
+                                <!-- Years will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">টাকার পরিমাণ *</label>
+                    <input type="number" class="form-control" id="payment-amount" placeholder="টাকার পরিমাণ দিন" value="100">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">পেমেন্ট পদ্ধতি *</label>
+                    <select class="form-select" id="payment-method" onchange="togglePaymentFields()">
+                        <option value="ক্যাশ">ক্যাশ</option>
+                        <option value="বিকাশ">বিকাশ</option>
+                        <option value="রকেট">রকেট</option>
+                    </select>
+                </div>
+                
+                <div id="mobile-payment-fields" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">যে নাম্বার থেকে পাঠিয়েছেন</label>
+                        <input type="text" class="form-control" id="payment-from-number" placeholder="ফোন নম্বর">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">যে নাম্বারে পাঠিয়েছেন</label>
+                        <input type="text" class="form-control" id="payment-to-number" placeholder="ফোন নম্বর">
+                    </div>
+                </div>
+                
+                <div id="cash-fields">
+                    <div class="mb-3">
+                        <label class="form-label">কার কাছে টাকা দিয়েছেন</label>
+                        <input type="text" class="form-control" id="payment-receiver" placeholder="নাম">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">নোট</label>
+                    <textarea class="form-control" id="payment-notes" rows="2" placeholder="কোনো নোট যোগ করুন"></textarea>
+                </div>
+                
+                <button class="btn btn-success w-100" onclick="submitPayment()">পেমেন্ট সম্পন্ন করুন</button>
+            </div>
+        </div>
+        
+        <!-- Donation Screen -->
+        <div id="donation-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">দান</h4>
+            </div>
+            
+            <div class="donation-tabs mb-3">
+                <div class="donation-tab active" id="member-donation-tab" onclick="toggleDonationType('member')">সদস্য</div>
+                <div class="donation-tab" id="non-member-donation-tab" onclick="toggleDonationType('non-member')">অসদস্য</div>
+            </div>
+            
+            <div class="card p-3">
+                <div id="member-donation-form">
+                    <div class="searchable-select">
+                        <label class="form-label">সদস্য নির্বাচন করুন</label>
+                        <input type="text" class="form-control" id="donation-member-search" placeholder="সদস্য খুঁজুন" onkeyup="searchMembersForDonation()">
+                        <div id="donation-member-options" class="searchable-options"></div>
+                    </div>
+                </div>
+                
+                <div id="non-member-donation-form" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">নাম *</label>
+                        <input type="text" class="form-control" id="donation-name" placeholder="পুরো নাম দিন">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ফোন নম্বর</label>
+                        <input type="tel" class="form-control" id="donation-phone" placeholder="ফোন নম্বর দিন">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ঠিকানা</label>
+                        <textarea class="form-control" id="donation-address" rows="2" placeholder="ঠিকানা লিখুন"></textarea>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">টাকার পরিমাণ *</label>
+                    <input type="number" class="form-control" id="donation-amount" placeholder="টাকার পরিমাণ দিন">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">কিসের বাবদ</label>
+                    <input type="text" class="form-control" id="donation-purpose" placeholder="কিসের বাবদ দান করছেন">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">পেমেন্ট পদ্ধতি *</label>
+                    <select class="form-select" id="donation-method" onchange="toggleDonationFields()">
+                        <option value="ক্যাশ">ক্যাশ</option>
+                        <option value="বিকাশ">বিকাশ</option>
+                        <option value="রকেট">রকেট</option>
+                    </select>
+                </div>
+                
+                <div id="donation-mobile-fields" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">যে নাম্বার থেকে পাঠিয়েছেন</label>
+                        <input type="text" class="form-control" id="donation-from-number" placeholder="ফোন নম্বর">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">যে নাম্বারে পাঠিয়েছেন</label>
+                        <input type="text" class="form-control" id="donation-to-number" placeholder="ফোন নম্বর">
+                    </div>
+                </div>
+                
+                <div id="donation-cash-fields">
+                    <div class="mb-3">
+                        <label class="form-label">কার কাছে টাকা দিয়েছেন</label>
+                        <input type="text" class="form-control" id="donation-receiver" placeholder="নাম">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">নোট</label>
+                    <textarea class="form-control" id="donation-notes" rows="2" placeholder="কোনো নোট যোগ করুন"></textarea>
+                </div>
+                
+                <button class="btn btn-success w-100" onclick="submitDonation()">দান সম্পন্ন করুন</button>
+            </div>
+        </div>
+        
+        <!-- History Screen -->
+        <div id="history-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">ইতিহাস</h4>
+            </div>
+            
+            <div class="tab-container mb-3">
+                <div class="tab active" id="payment-history-tab" onclick="toggleHistoryType('payment')">মাসিক ফি</div>
+                <div class="tab" id="donation-history-tab" onclick="toggleHistoryType('donation')">দান</div>
+            </div>
+            
+            <div class="mb-3">
+                <div class="row">
+                    <div class="col-6">
+                        <select class="form-select" id="history-month">
+                            <option value="">সব মাস</option>
+                            <option value="জানুয়ারি">জানুয়ারি</option>
+                            <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+                            <option value="মার্চ">মার্চ</option>
+                            <option value="এপ্রিল">এপ্রিল</option>
+                            <option value="মে">মে</option>
+                            <option value="জুন">জুন</option>
+                            <option value="জুলাই">জুলাই</option>
+                            <option value="আগস্ট">আগস্ট</option>
+                            <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+                            <option value="অক্টোবর">অক্টোবর</option>
+                            <option value="নভেম্বর">নভেম্বর</option>
+                            <option value="ডিসেম্বর">ডিসেম্বর</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <select class="form-select" id="history-year">
+                            <!-- Years will be populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="payment-history-container">
+                <!-- Payment history will be populated here -->
+            </div>
+            
+            <div id="donation-history-container" style="display: none;">
+                <!-- Donation history will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('home-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">সেটিংস</h4>
+            </div>
+            
+            <div class="card p-3 mb-3">
+                <h6 class="mb-3">ডিফল্ট মাসিক ফি</h6>
+                <div class="input-group mb-3">
+                    <span class="input-group-text">৳</span>
+                    <input type="number" class="form-control" id="default-fee" value="100">
+                    <button class="btn btn-primary" onclick="updateDefaultFee()">সেভ করুন</button>
+                </div>
+            </div>
+            
+            <div class="card p-3 mb-3">
+                <h6 class="mb-3">ব্যবহারকারী</h6>
+                <button class="btn btn-danger w-100" onclick="logout()">
+                    <i class="fas fa-sign-out-alt me-2"></i> লগ আউট
+                </button>
+            </div>
+        </div>
+        
+        <!-- ID Card Preview Screen -->
+        <div id="id-card-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('member-profile-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">আইডি কার্ড</h4>
+            </div>
+            
+            <div class="id-card" id="id-card-template">
+                <div class="id-card-header">
+                    <h5>টেংরি গোরস্থান</h5>
+                    <p>সদস্য পরিচয়পত্র</p>
+                </div>
+                
+                <div class="id-card-photo" id="id-card-photo">
+                    <i class="fas fa-user"></i>
+                </div>
+                
+                <div class="id-card-details">
+                    <div class="id-card-field">
+                        <span class="id-card-label">নাম:</span>
+                        <span id="id-card-name"></span>
+                    </div>
+                    <div class="id-card-field">
+                        <span class="id-card-label">পিতার নাম:</span>
+                        <span id="id-card-father"></span>
+                    </div>
+                    <div class="id-card-field">
+                        <span class="id-card-label">সদস্য আইডি:</span>
+                        <span id="id-card-member-id"></span>
+                    </div>
+                    <div class="id-card-field">
+                        <span class="id-card-label">ঠিকানা:</span>
+                        <span id="id-card-address"></span>
+                    </div>
+                    <div class="id-card-field">
+                        <span class="id-card-label">রক্তের গ্রুপ:</span>
+                        <span id="id-card-blood"></span>
+                    </div>
+                    <div class="id-card-field">
+                        <span class="id-card-label">ইস্যু তারিখ:</span>
+                        <span id="id-card-issue-date"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="receipt-actions">
+                <button class="btn btn-primary w-100 mb-2" onclick="downloadIDCard()">
+                    <i class="fas fa-download me-2"></i> পিডিএফ ডাউনলোড
+                </button>
+                <button class="btn btn-success w-100" onclick="printIDCard()">
+                    <i class="fas fa-print me-2"></i> প্রিন্ট করুন
+                </button>
+            </div>
+        </div>
+        
+        <!-- Receipt Preview Screen -->
+        <div id="receipt-screen" class="screen">
+            <div class="d-flex align-items-center mb-4">
+                <button class="btn btn-sm btn-light me-2" onclick="showScreen('history-screen')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h4 class="m-0">রশিদ</h4>
+            </div>
+            
+            <div class="receipt" id="receipt-template">
+                <div class="receipt-header">
+                    <h5>টেংরি গোরস্থান</h5>
+                    <p>অর্থ প্রাপ্তি রশিদ</p>
+                </div>
+                
+                <div class="receipt-details">
+                    <div class="receipt-field">
+                        <span>রশিদ নং:</span>
+                        <span id="receipt-id"></span>
+                    </div>
+                    <div class="receipt-field">
+                        <span>তারিখ:</span>
+                        <span id="receipt-date"></span>
+                    </div>
+                    <div class="receipt-field">
+                        <span>প্রদানকারী:</span>
+                        <span id="receipt-payer"></span>
+                    </div>
+                    <div class="receipt-field">
+                        <span>পরিমাণ:</span>
+                        <span id="receipt-amount"></span>
+                    </div>
+                    <div class="receipt-field">
+                        <span>এর বাবদ:</span>
+                        <span id="receipt-purpose"></span>
+                    </div>
+                    <div class="receipt-field">
+                        <span>পদ্ধতি:</span>
+                        <span id="receipt-method"></span>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <p>স্বাক্ষর</p>
+                    <p>টেংরি গোরস্থান কমিটি</p>
+                </div>
+            </div>
+            
+            <div class="receipt-actions">
+                <button class="btn btn-primary w-100 mb-2" onclick="downloadReceipt()">
+                    <i class="fas fa-download me-2"></i> পিডিএফ ডাউনলোড
+                </button>
+                <button class="btn btn-success w-100" onclick="printReceipt()">
+                    <i class="fas fa-print me-2"></i> প্রিন্ট করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyACuWFfgWp6SaEOalvnObdfM7yaNaRfqeU",
+            authDomain: "tengri-9ab68.firebaseapp.com",
+            projectId: "tengri-9ab68",
+            storageBucket: "tengri-9ab68.firebasestorage.app",
+            messagingSenderId: "153755606560",
+            appId: "1:153755606560:web:5e9200d5989de41cd82645",
+            measurementId: "G-FQ69R9X0LW"
+        };
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        
+        // Global variables
+        let currentUser = null;
+        let members = [];
+        let payments = [];
+        let donations = [];
+        let currentMember = null;
+        let currentReceipt = null;
+        let selectedMemberForPayment = null;
+        let selectedMemberForDonation = null;
+        
+        // DOM ready event
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize UI components
+            document.getElementById('payment-toggle').addEventListener('click', function() {
+                this.classList.toggle('active');
+                loadPaymentList();
+            });
+            
+            // Populate year dropdowns
+            populateYearDropdowns();
+            
+            // Check if user is logged in
+            auth.onAuthStateChanged(function(user) {
+                if (user) {
+                    currentUser = user;
+                    showScreen('home-screen');
+                    loadAllData();
+                } else {
+                    showScreen('login-screen');
+                }
+            });
+        });
+        
+        // Populate year dropdowns
+        function populateYearDropdowns() {
+            const currentYear = new Date().getFullYear();
+            const startYear = 2023;
+            const endYear = currentYear + 10;
+            
+            // Fee year dropdown
+            const feeYearDropdown = document.getElementById('fee-year');
+            feeYearDropdown.innerHTML = '';
+            for (let year = startYear; year <= endYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) {
+                    option.selected = true;
+                }
+                feeYearDropdown.appendChild(option);
+            }
+            
+            // Payment for year dropdown
+            const paymentForYearDropdown = document.getElementById('payment-for-year');
+            paymentForYearDropdown.innerHTML = '';
+            for (let year = startYear; year <= endYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) {
+                    option.selected = true;
+                }
+                paymentForYearDropdown.appendChild(option);
+            }
+            
+            // History year dropdown
+            const historyYearDropdown = document.getElementById('history-year');
+            historyYearDropdown.innerHTML = '';
+            const allOption = document.createElement('option');
+            allOption.value = '';
+            allOption.textContent = 'সব বছর';
+            historyYearDropdown.appendChild(allOption);
+            
+            for (let year = startYear; year <= endYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) {
+                    option.selected = true;
+                }
+                historyYearDropdown.appendChild(option);
+            }
+            
+            // Profile year filter dropdown
+            const profileYearFilterDropdown = document.getElementById('profile-year-filter');
+            profileYearFilterDropdown.innerHTML = '';
+            for (let year = startYear; year <= endYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) {
+                    option.selected = true;
+                }
+                profileYearFilterDropdown.appendChild(option);
+            }
+        }
+        
+        // Show a specific screen
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            
+            // Load data for specific screens
+            if (screenId === 'member-list-screen') {
+                loadMembers();
+            } else if (screenId === 'monthly-fee-screen') {
+                loadPaymentList();
+            } else if (screenId === 'history-screen') {
+                loadPaymentHistory();
+            } else if (screenId === 'make-payment-screen') {
+                selectedMemberForPayment = null;
+                document.getElementById('payment-member-search').value = '';
+            } else if (screenId === 'donation-screen') {
+                selectedMemberForDonation = null;
+                document.getElementById('donation-member-search').value = '';
+            }
+        }
+        
+        // Login function
+        function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showError('login-error', 'ইমেইল এবং পাসওয়ার্ড দিন');
+                return;
+            }
+            
+            toggleLoading('login-button', 'login-text', 'login-spinner', true);
+            hideError('login-error');
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    toggleLoading('login-button', 'login-text', 'login-spinner', false);
+                    currentUser = userCredential.user;
+                    showScreen('home-screen');
+                    loadAllData();
+                })
+                .catch((error) => {
+                    toggleLoading('login-button', 'login-text', 'login-spinner', false);
+                    showError('login-error', 'লগইন ব্যর্থ: ' + error.message);
+                });
+        }
+        
+        // Logout function
+        function logout() {
+            auth.signOut().then(() => {
+                currentUser = null;
+                showScreen('login-screen');
+            });
+        }
+        
+        // Show reset password screen
+        function showResetPassword() {
+            showScreen('reset-password-screen');
+        }
+        
+        // Reset password function
+        function resetPassword() {
+            const email = document.getElementById('reset-email').value;
+            
+            if (!email) {
+                showError('reset-message', 'ইমেইল দিন', 'danger');
+                return;
+            }
+            
+            toggleLoading('reset-button', 'reset-text', 'reset-spinner', true);
+            
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    toggleLoading('reset-button', 'reset-text', 'reset-spinner', false);
+                    showError('reset-message', 'রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে', 'success');
+                })
+                .catch((error) => {
+                    toggleLoading('reset-button', 'reset-text', 'reset-spinner', false);
+                    showError('reset-message', 'ত্রুটি: ' + error.message, 'danger');
+                });
+        }
+        
+        // Load all data from Firestore
+        function loadAllData() {
+            loadMembers();
+            loadPayments();
+            loadDonations();
+        }
+        
+        // Load members from Firestore
+        function loadMembers() {
+            db.collection('members').orderBy('name').get()
+                .then((querySnapshot) => {
+                    members = [];
+                    querySnapshot.forEach((doc) => {
+                        members.push({ id: doc.id, ...doc.data() });
+                    });
+                    populateMemberList();
+                    updateFilterOptions(); // Update filter options after loading members
+                })
+                .catch((error) => {
+                    console.error('Error loading members: ', error);
+                });
+        }
+        
+        // Load payments from Firestore
+        function loadPayments() {
+            db.collection('payments').orderBy('date', 'desc').get()
+                .then((querySnapshot) => {
+                    payments = [];
+                    querySnapshot.forEach((doc) => {
+                        payments.push({ id: doc.id, ...doc.data() });
+                    });
+                    if (document.getElementById('monthly-fee-screen').classList.contains('active')) {
+                        loadPaymentList();
+                    }
+                })
+                .catch((error) => {
+                    console.error('Error loading payments: ', error);
+                });
+        }
+        
+        // Load donations from Firestore
+        function loadDonations() {
+            db.collection('donations').orderBy('date', 'desc').get()
+                .then((querySnapshot) => {
+                    donations = [];
+                    querySnapshot.forEach((doc) => {
+                        donations.push({ id: doc.id, ...doc.data() });
+                    });
+                })
+                .catch((error) => {
+                    console.error('Error loading donations: ', error);
+                });
+        }
+        
+        // Update filter options based on member data
+        function updateFilterOptions() {
+            const unionFilter = document.getElementById('filter-union');
+            const wardFilter = document.getElementById('filter-ward');
+            
+            // Get unique unions and wards from members
+            const unions = [...new Set(members.map(member => member.union).filter(Boolean))];
+            const wards = [...new Set(members.map(member => member.ward).filter(Boolean))];
+            
+            // Update union filter options
+            unionFilter.innerHTML = '<option value="">সব ইউনিয়ন</option>';
+            unions.forEach(union => {
+                const option = document.createElement('option');
+                option.value = union;
+                option.textContent = union;
+                unionFilter.appendChild(option);
+            });
+            
+            // Update ward filter options
+            wardFilter.innerHTML = '<option value="">সব ওয়ার্ড</option>';
+            wards.sort((a, b) => a.localeCompare(b, 'bn-BD')).forEach(ward => {
+                const option = document.createElement('option');
+                option.value = ward;
+                option.textContent = ward;
+                wardFilter.appendChild(option);
+            });
+        }
+        
+        // Populate member list
+        function populateMemberList() {
+            const container = document.getElementById('member-list-container');
+            container.innerHTML = '';
+            
+            members.forEach(member => {
+                const memberItem = document.createElement('div');
+                memberItem.className = 'member-item';
+                memberItem.onclick = () => viewMemberProfile(member);
+                
+                let avatarContent = `<i class="fas fa-user"></i>`;
+                if (member.photo) {
+                    avatarContent = `<img src="${member.photo}" alt="${member.name}">`;
+                }
+                
+                memberItem.innerHTML = `
+                    <div class="member-avatar">
+                        ${avatarContent}
+                    </div>
+                    <div class="member-info">
+                        <h6 class="mb-0">${member.name}</h6>
+                        <small class="text-muted">সদস্য আইডি: ${member.memberId || 'N/A'}</small>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted"></i>
+                `;
+                
+                container.appendChild(memberItem);
+            });
+        }
+        
+        // Filter members based on search and filters
+        function filterMembers() {
+            const searchTerm = document.getElementById('member-search').value.toLowerCase();
+            const unionFilter = document.getElementById('filter-union').value;
+            const wardFilter = document.getElementById('filter-ward').value;
+            
+            const filteredMembers = members.filter(member => {
+                const matchesSearch = !searchTerm || 
+                    member.name.toLowerCase().includes(searchTerm) ||
+                    (member.memberId && member.memberId.toLowerCase().includes(searchTerm)) ||
+                    (member.phone && member.phone.includes(searchTerm));
+                
+                const matchesUnion = !unionFilter || member.union === unionFilter;
+                const matchesWard = !wardFilter || member.ward === wardFilter;
+                
+                return matchesSearch && matchesUnion && matchesWard;
+            });
+            
+            const container = document.getElementById('member-list-container');
+            container.innerHTML = '';
+            
+            filteredMembers.forEach(member => {
+                const memberItem = document.createElement('div');
+                memberItem.className = 'member-item';
+                memberItem.onclick = () => viewMemberProfile(member);
+                
+                let avatarContent = `<i class="fas fa-user"></i>`;
+                if (member.photo) {
+                    avatarContent = `<img src="${member.photo}" alt="${member.name}">`;
+                }
+                
+                memberItem.innerHTML = `
+                    <div class="member-avatar">
+                        ${avatarContent}
+                    </div>
+                    <div class="member-info">
+                        <h6 class="mb-0">${member.name}</h6>
+                        <small class="text-muted">সদস্য আইডি: ${member.memberId || 'N/A'}</small>
+                    </div>
+                    <i class="fas fa-chevron-right text-muted"></i>
+                `;
+                
+                container.appendChild(memberItem);
+            });
+        }
+        
+        // Search members for payment
+        function searchMembersForPayment() {
+            const searchTerm = document.getElementById('payment-member-search').value.toLowerCase();
+            const optionsContainer = document.getElementById('payment-member-options');
+            
+            optionsContainer.innerHTML = '';
+            optionsContainer.style.display = 'block';
+            
+            if (!searchTerm) {
+                optionsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filteredMembers = members.filter(member => 
+                member.name.toLowerCase().includes(searchTerm) || 
+                (member.memberId && member.memberId.toLowerCase().includes(searchTerm))
+            );
+            
+            if (filteredMembers.length === 0) {
+                optionsContainer.innerHTML = '<div class="searchable-option">কোন সদস্য পাওয়া যায়নি</div>';
+                return;
+            }
+            
+            filteredMembers.forEach(member => {
+                const option = document.createElement('div');
+                option.className = 'searchable-option';
+                option.textContent = `${member.name} (${member.memberId || 'N/A'})`;
+                option.onclick = () => {
+                    selectedMemberForPayment = member;
+                    document.getElementById('payment-member-search').value = `${member.name} (${member.memberId || 'N/A'})`;
+                    optionsContainer.style.display = 'none';
+                };
+                optionsContainer.appendChild(option);
+            });
+        }
+        
+        // Search members for donation
+        function searchMembersForDonation() {
+            const searchTerm = document.getElementById('donation-member-search').value.toLowerCase();
+            const optionsContainer = document.getElementById('donation-member-options');
+            
+            optionsContainer.innerHTML = '';
+            optionsContainer.style.display = 'block';
+            
+            if (!searchTerm) {
+                optionsContainer.style.display = 'none';
+                return;
+            }
+            
+            const filteredMembers = members.filter(member => 
+                member.name.toLowerCase().includes(searchTerm) || 
+                (member.memberId && member.memberId.toLowerCase().includes(searchTerm))
+            );
+            
+            if (filteredMembers.length === 0) {
+                optionsContainer.innerHTML = '<div class="searchable-option">কোন সদস্য পাওয়া যায়নি</div>';
+                return;
+            }
+            
+            filteredMembers.forEach(member => {
+                const option = document.createElement('div');
+                option.className = 'searchable-option';
+                option.textContent = `${member.name} (${member.memberId || 'N/A'})`;
+                option.onclick = () => {
+                    selectedMemberForDonation = member;
+                    document.getElementById('donation-member-search').value = `${member.name} (${member.memberId || 'N/A'})`;
+                    optionsContainer.style.display = 'none';
+                };
+                optionsContainer.appendChild(option);
+            });
+        }
+        
+        // View member profile
+        function viewMemberProfile(member) {
+            currentMember = member;
+            
+            // Set profile data
+            document.getElementById('profile-name').textContent = member.name;
+            document.getElementById('profile-id').textContent = `সদস্য আইডি: ${member.memberId || 'N/A'}`;
+            document.getElementById('profile-father').textContent = member.father || 'N/A';
+            document.getElementById('profile-phone').textContent = member.phone || 'N/A';
+            document.getElementById('profile-village').textContent = member.village || 'N/A';
+            document.getElementById('profile-union').textContent = member.union || 'N/A';
+            document.getElementById('profile-ward').textContent = member.ward || 'N/A';
+            document.getElementById('profile-upazila').textContent = member.upazila || 'N/A';
+            document.getElementById('profile-blood').textContent = member.bloodGroup || 'N/A';
+            document.getElementById('profile-member-id').textContent = member.memberId || 'N/A';
+            
+            // Set profile avatar
+            const avatar = document.getElementById('profile-avatar');
+            avatar.innerHTML = member.photo ? 
+                `<img src="${member.photo}" alt="${member.name}">` : 
+                `<i class="fas fa-user"></i>`;
+            
+            // Load payment and donation history
+            loadMemberPaymentHistory();
+            loadMemberDonationHistory();
+            
+            showScreen('member-profile-screen');
+        }
+        
+        // Load member payment history
+        function loadMemberPaymentHistory() {
+            const year = document.getElementById('profile-year-filter').value;
+            const container = document.getElementById('profile-payment-history');
+            container.innerHTML = '';
+            
+            if (!currentMember) return;
+            
+            const memberPayments = payments.filter(p => p.memberId === currentMember.id && p.year == year);
+            
+            if (memberPayments.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-3">এই বছরে কোনো পেমেন্ট রেকর্ড নেই</div>';
+                return;
+            }
+            
+            memberPayments.forEach(payment => {
+                const paymentItem = document.createElement('div');
+                paymentItem.className = 'history-item';
+                
+                paymentItem.innerHTML = `
+                    <div>
+                        <strong>${payment.month} ${payment.year}</strong>
+                        <div class="text-success">৳ ${payment.amount}</div>
+                    </div>
+                    <div class="history-actions">
+                        <span class="payment-status paid">পরিশোধিত</span>
+                        <button class="delete-btn" onclick="deletePayment('${payment.id}', '${currentMember.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(paymentItem);
+            });
+        }
+        
+        // Load member donation history
+        function loadMemberDonationHistory() {
+            const container = document.getElementById('profile-donation-history');
+            container.innerHTML = '';
+            
+            if (!currentMember) return;
+            
+            const memberDonations = donations.filter(d => d.memberId === currentMember.id);
+            
+            if (memberDonations.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-3">কোনো দানের তথ্য নেই</div>';
+                return;
+            }
+            
+            memberDonations.forEach(donation => {
+                const donationItem = document.createElement('div');
+                donationItem.className = 'history-item';
+                
+                donationItem.innerHTML = `
+                    <div>
+                        <strong>৳ ${donation.amount}</strong>
+                        <div class="text-muted">${donation.purpose || 'দান'}</div>
+                    </div>
+                    <div class="history-actions">
+                        <small class="text-muted">${formatDate(donation.date)}</small>
+                        <button class="delete-btn" onclick="deleteDonation('${donation.id}', '${currentMember.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(donationItem);
+            });
+        }
+        
+        // Add new member
+        function addMember() {
+            const name = document.getElementById('member-name').value;
+            const father = document.getElementById('member-father').value;
+            const village = document.getElementById('member-village').value;
+            const union = document.getElementById('member-union').value;
+            const ward = document.getElementById('member-ward').value;
+            const upazila = document.getElementById('member-upazila').value;
+            const phone = document.getElementById('member-phone').value;
+            const memberId = document.getElementById('member-id').value;
+            const bloodGroup = document.getElementById('member-blood').value;
+            const photo = document.getElementById('member-photo').value;
+            const notes = document.getElementById('member-notes').value;
+            
+            if (!name || !memberId) {
+                alert('নাম এবং সদস্য আইডি প্রয়োজন');
+                return;
+            }
+            
+            const memberData = {
+                name,
+                father,
+                village,
+                union,
+                ward,
+                upazila,
+                phone,
+                memberId,
+                bloodGroup,
+                photo,
+                notes,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            db.collection('members').add(memberData)
+                .then(() => {
+                    alert('সদস্য সফলভাবে যোগ করা হয়েছে');
+                    clearAddMemberForm();
+                    loadMembers();
+                    showScreen('member-list-screen');
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Clear add member form
+        function clearAddMemberForm() {
+            document.getElementById('member-name').value = '';
+            document.getElementById('member-father').value = '';
+            document.getElementById('member-village').value = '';
+            document.getElementById('member-union').value = '';
+            document.getElementById('member-ward').value = '';
+            document.getElementById('member-upazila').value = '';
+            document.getElementById('member-phone').value = '';
+            document.getElementById('member-id').value = '';
+            document.getElementById('member-blood').value = '';
+            document.getElementById('member-photo').value = '';
+            document.getElementById('member-notes').value = '';
+        }
+        
+        // Edit member
+        function editMember() {
+            if (!currentMember) return;
+            
+            // Populate edit form with current data
+            document.getElementById('edit-member-name').value = currentMember.name || '';
+            document.getElementById('edit-member-father').value = currentMember.father || '';
+            document.getElementById('edit-member-village').value = currentMember.village || '';
+            document.getElementById('edit-member-union').value = currentMember.union || '';
+            document.getElementById('edit-member-ward').value = currentMember.ward || '';
+            document.getElementById('edit-member-upazila').value = currentMember.upazila || '';
+            document.getElementById('edit-member-phone').value = currentMember.phone || '';
+            document.getElementById('edit-member-id').value = currentMember.memberId || '';
+            document.getElementById('edit-member-blood').value = currentMember.bloodGroup || '';
+            document.getElementById('edit-member-photo').value = currentMember.photo || '';
+            document.getElementById('edit-member-notes').value = currentMember.notes || '';
+            
+            showScreen('edit-member-screen');
+        }
+        
+        // Update member
+        function updateMember() {
+            if (!currentMember) return;
+            
+            const name = document.getElementById('edit-member-name').value;
+            const father = document.getElementById('edit-member-father').value;
+            const village = document.getElementById('edit-member-village').value;
+            const union = document.getElementById('edit-member-union').value;
+            const ward = document.getElementById('edit-member-ward').value;
+            const upazila = document.getElementById('edit-member-upazila').value;
+            const phone = document.getElementById('edit-member-phone').value;
+            const memberId = document.getElementById('edit-member-id').value;
+            const bloodGroup = document.getElementById('edit-member-blood').value;
+            const photo = document.getElementById('edit-member-photo').value;
+            const notes = document.getElementById('edit-member-notes').value;
+            
+            if (!name || !memberId) {
+                alert('নাম এবং সদস্য আইডি প্রয়োজন');
+                return;
+            }
+            
+            const updatedData = {
+                name,
+                father,
+                village,
+                union,
+                ward,
+                upazila,
+                phone,
+                memberId,
+                bloodGroup,
+                photo,
+                notes,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            db.collection('members').doc(currentMember.id).update(updatedData)
+                .then(() => {
+                    alert('সদস্য তথ্য সফলভাবে আপডেট করা হয়েছে');
+                    loadMembers();
+                    showScreen('member-profile-screen');
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Delete member
+        function deleteMember() {
+            if (!currentMember) return;
+            
+            if (!confirm('আপনি কি নিশ্চিত যে আপনি এই সদস্য মুছতে চান?')) {
+                return;
+            }
+            
+            // Ask for admin password for security
+            const password = prompt('অ্যাডমিন পাসওয়ার্ড দিন:');
+            if (password !== 'admin123') {
+                alert('ভুল পাসওয়ার্ড!');
+                return;
+            }
+            
+            // Delete member's payments and donations first
+            const batch = db.batch();
+            
+            // Delete member's payments
+            payments.forEach(payment => {
+                if (payment.memberId === currentMember.id) {
+                    const paymentRef = db.collection('payments').doc(payment.id);
+                    batch.delete(paymentRef);
+                }
+            });
+            
+            // Delete member's donations
+            donations.forEach(donation => {
+                if (donation.memberId === currentMember.id) {
+                    const donationRef = db.collection('donations').doc(donation.id);
+                    batch.delete(donationRef);
+                }
+            });
+            
+            // Delete member
+            const memberRef = db.collection('members').doc(currentMember.id);
+            batch.delete(memberRef);
+            
+            batch.commit()
+                .then(() => {
+                    alert('সদস্য এবং সংশ্লিষ্ট সকল ডেটা সফলভাবে মুছে ফেলা হয়েছে');
+                    loadAllData();
+                    showScreen('member-list-screen');
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Delete payment
+        function deletePayment(paymentId, memberId) {
+            if (!confirm('আপনি কি নিশ্চিত যে আপনি এই পেমেন্ট মুছতে চান?')) {
+                return;
+            }
+            
+            // Ask for admin password for security
+            const password = prompt('অ্যাডমিন পাসওয়ার্ড দিন:');
+            if (password !== 'admin123') {
+                alert('ভুল পাসওয়ার্ড!');
+                return;
+            }
+            
+            db.collection('payments').doc(paymentId).delete()
+                .then(() => {
+                    alert('পেমেন্ট সফলভাবে মুছে ফেলা হয়েছে');
+                    loadPayments();
+                    if (memberId === currentMember.id) {
+                        loadMemberPaymentHistory();
+                    }
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Delete donation
+        function deleteDonation(donationId, memberId) {
+            if (!confirm('আপনি কি নিশ্চিত যে আপনি এই দান মুছতে চান?')) {
+                return;
+            }
+            
+            // Ask for admin password for security
+            const password = prompt('অ্যাডমিন পাসওয়ার্ড দিন:');
+            if (password !== 'admin123') {
+                alert('ভুল পাসওয়ার্ড!');
+                return;
+            }
+            
+            db.collection('donations').doc(donationId).delete()
+                .then(() => {
+                    alert('দান সফলভাবে মুছে ফেলা হয়েছে');
+                    loadDonations();
+                    if (memberId === currentMember.id) {
+                        loadMemberDonationHistory();
+                    }
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Load payment list
+        function loadPaymentList() {
+            const month = document.getElementById('fee-month').value;
+            const year = document.getElementById('fee-year').value;
+            const showPaid = document.getElementById('payment-toggle').classList.contains('active');
+            
+            const container = document.getElementById('payment-list-container');
+            const title = document.getElementById('payment-list-title');
+            container.innerHTML = '';
+            
+            if (showPaid) {
+                title.textContent = 'পেমেন্ট করা সদস্য';
+            } else {
+                title.textContent = 'পেমেন্ট বাকি সদস্য';
+            }
+            
+            // Calculate totals
+            const monthPayments = payments.filter(p => p.month === month && p.year == year);
+            const paidMembers = monthPayments.map(p => p.memberId);
+            
+            const totalPaid = paidMembers.length;
+            const totalPending = members.length - totalPaid;
+            const totalAmount = monthPayments.reduce((sum, p) => sum + Number(p.amount), 0);
+            
+            document.getElementById('total-paid').textContent = totalPaid;
+            document.getElementById('total-pending').textContent = totalPending;
+            document.getElementById('total-amount').textContent = `৳ ${totalAmount}`;
+            
+            // Filter members based on payment status
+            const filteredMembers = showPaid ? 
+                members.filter(m => paidMembers.includes(m.id)) :
+                members.filter(m => !paidMembers.includes(m.id));
+            
+            if (filteredMembers.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">কোনো সদস্য পাওয়া যায়নি</p>';
+                return;
+            }
+            
+            filteredMembers.forEach(member => {
+                const payment = monthPayments.find(p => p.memberId === member.id);
+                
+                const memberItem = document.createElement('div');
+                memberItem.className = 'member-item';
+                
+                let avatarContent = `<i class="fas fa-user"></i>`;
+                if (member.photo) {
+                    avatarContent = `<img src="${member.photo}" alt="${member.name}">`;
+                }
+                
+                memberItem.innerHTML = `
+                    <div class="member-avatar">
+                        ${avatarContent}
+                    </div>
+                    <div class="member-info">
+                        <h6 class="mb-0">${member.name}</h6>
+                        <small class="text-muted">সদস্য আইডি: ${member.memberId || 'N/A'}</small>
+                    </div>
+                `;
+                
+                if (showPaid && payment) {
+                    memberItem.innerHTML += `
+                        <div class="text-end">
+                            <div class="text-success">৳ ${payment.amount}</div>
+                            <small class="text-muted">${formatDate(payment.date)}</small>
+                        </div>
+                    `;
+                } else {
+                    memberItem.innerHTML += `<span class="payment-status pending">বাকি</span>`;
+                }
+                
+                container.appendChild(memberItem);
+            });
+        }
+        
+        // Toggle payment fields based on payment method
+        function togglePaymentFields() {
+            const method = document.getElementById('payment-method').value;
+            const mobileFields = document.getElementById('mobile-payment-fields');
+            const cashFields = document.getElementById('cash-fields');
+            
+            if (method === 'বিকাশ' || method === 'রকেট') {
+                mobileFields.style.display = 'block';
+                cashFields.style.display = 'none';
+            } else {
+                mobileFields.style.display = 'none';
+                cashFields.style.display = 'block';
+            }
+        }
+        
+        // Submit payment
+        function submitPayment() {
+            if (!selectedMemberForPayment) {
+                alert('সদস্য নির্বাচন করুন');
+                return;
+            }
+            
+            const month = document.getElementById('payment-for-month').value;
+            const year = document.getElementById('payment-for-year').value;
+            const amount = document.getElementById('payment-amount').value;
+            const method = document.getElementById('payment-method').value;
+            const notes = document.getElementById('payment-notes').value;
+            
+            if (!month || !year || !amount || !method) {
+                alert('সমস্ত প্রয়োজনীয় তথ্য প্রদান করুন');
+                return;
+            }
+            
+            // Get month from current date
+            const currentDate = new Date();
+            const paymentMonth = getMonthFromDate(currentDate);
+            
+            let paymentData = {
+                memberId: selectedMemberForPayment.id,
+                memberName: selectedMemberForPayment.name,
+                month: paymentMonth,
+                year: parseInt(year),
+                amount: Number(amount),
+                method,
+                notes,
+                date: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            // Add method-specific data
+            if (method === 'বিকাশ' || method === 'রকেট') {
+                paymentData.fromNumber = document.getElementById('payment-from-number').value;
+                paymentData.toNumber = document.getElementById('payment-to-number').value;
+            } else {
+                paymentData.receiver = document.getElementById('payment-receiver').value;
+            }
+            
+            db.collection('payments').add(paymentData)
+                .then(() => {
+                    alert('পেমেন্ট সফলভাবে সম্পন্ন হয়েছে');
+                    clearPaymentForm();
+                    loadPayments();
+                    showScreen('monthly-fee-screen');
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Clear payment form
+        function clearPaymentForm() {
+            selectedMemberForPayment = null;
+            document.getElementById('payment-member-search').value = '';
+            document.getElementById('payment-for-month').value = 'জানুয়ারি';
+            document.getElementById('payment-for-year').value = new Date().getFullYear().toString();
+            document.getElementById('payment-amount').value = '100';
+            document.getElementById('payment-method').value = 'ক্যাশ';
+            document.getElementById('payment-from-number').value = '';
+            document.getElementById('payment-to-number').value = '';
+            document.getElementById('payment-receiver').value = '';
+            document.getElementById('payment-notes').value = '';
+            
+            togglePaymentFields();
+        }
+        
+        // Toggle donation type
+        function toggleDonationType(type) {
+            const memberTab = document.getElementById('member-donation-tab');
+            const nonMemberTab = document.getElementById('non-member-donation-tab');
+            const memberForm = document.getElementById('member-donation-form');
+            const nonMemberForm = document.getElementById('non-member-donation-form');
+            
+            if (type === 'member') {
+                memberTab.classList.add('active');
+                nonMemberTab.classList.remove('active');
+                memberForm.style.display = 'block';
+                nonMemberForm.style.display = 'none';
+            } else {
+                memberTab.classList.remove('active');
+                nonMemberTab.classList.add('active');
+                memberForm.style.display = 'none';
+                nonMemberForm.style.display = 'block';
+            }
+        }
+        
+        // Toggle donation fields based on payment method
+        function toggleDonationFields() {
+            const method = document.getElementById('donation-method').value;
+            const mobileFields = document.getElementById('donation-mobile-fields');
+            const cashFields = document.getElementById('donation-cash-fields');
+            
+            if (method === 'বিকাশ' || method === 'রকেট') {
+                mobileFields.style.display = 'block';
+                cashFields.style.display = 'none';
+            } else {
+                mobileFields.style.display = 'none';
+                cashFields.style.display = 'block';
+            }
+        }
+        
+        // Submit donation
+        function submitDonation() {
+            const isMember = document.getElementById('member-donation-tab').classList.contains('active');
+            let memberId = '';
+            let donorName = '';
+            let donorPhone = '';
+            let donorAddress = '';
+            
+            if (isMember) {
+                if (!selectedMemberForDonation) {
+                    alert('সদস্য নির্বাচন করুন');
+                    return;
+                }
+                
+                memberId = selectedMemberForDonation.id;
+                donorName = selectedMemberForDonation.name;
+                donorPhone = selectedMemberForDonation.phone || '';
+                donorAddress = `${selectedMemberForDonation.village || ''}, ${selectedMemberForDonation.union || ''}, ${selectedMemberForDonation.ward || ''}`;
+            } else {
+                donorName = document.getElementById('donation-name').value;
+                if (!donorName) {
+                    alert('দাতার নাম দিন');
+                    return;
+                }
+                
+                donorPhone = document.getElementById('donation-phone').value;
+                donorAddress = document.getElementById('donation-address').value;
+            }
+            
+            const amount = document.getElementById('donation-amount').value;
+            const purpose = document.getElementById('donation-purpose').value;
+            const method = document.getElementById('donation-method').value;
+            const notes = document.getElementById('donation-notes').value;
+            
+            if (!amount) {
+                alert('টাকার পরিমাণ দিন');
+                return;
+            }
+            
+            let donationData = {
+                memberId: isMember ? memberId : null,
+                donorName,
+                donorPhone,
+                donorAddress,
+                amount: Number(amount),
+                purpose,
+                method,
+                notes,
+                date: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            // Add method-specific data
+            if (method === 'বিকাশ' || method === 'রকেট') {
+                donationData.fromNumber = document.getElementById('donation-from-number').value;
+                donationData.toNumber = document.getElementById('donation-to-number').value;
+            } else {
+                donationData.receiver = document.getElementById('donation-receiver').value;
+            }
+            
+            db.collection('donations').add(donationData)
+                .then(() => {
+                    alert('দান সফলভাবে সম্পন্ন হয়েছে');
+                    clearDonationForm();
+                    loadDonations();
+                    showScreen('donation-screen');
+                })
+                .catch((error) => {
+                    alert('ত্রুটি: ' + error.message);
+                });
+        }
+        
+        // Clear donation form
+        function clearDonationForm() {
+            selectedMemberForDonation = null;
+            document.getElementById('donation-member-search').value = '';
+            document.getElementById('donation-name').value = '';
+            document.getElementById('donation-phone').value = '';
+            document.getElementById('donation-address').value = '';
+            document.getElementById('donation-amount').value = '';
+            document.getElementById('donation-purpose').value = '';
+            document.getElementById('donation-method').value = 'ক্যাশ';
+            document.getElementById('donation-from-number').value = '';
+            document.getElementById('donation-to-number').value = '';
+            document.getElementById('donation-receiver').value = '';
+            document.getElementById('donation-notes').value = '';
+            
+            toggleDonationFields();
+            toggleDonationType('member');
+        }
+        
+        // Toggle history type
+        function toggleHistoryType(type) {
+            const paymentTab = document.getElementById('payment-history-tab');
+            const donationTab = document.getElementById('donation-history-tab');
+            const paymentContainer = document.getElementById('payment-history-container');
+            const donationContainer = document.getElementById('donation-history-container');
+            
+            if (type === 'payment') {
+                paymentTab.classList.add('active');
+                donationTab.classList.remove('active');
+                paymentContainer.style.display = 'block';
+                donationContainer.style.display = 'none';
+                loadPaymentHistory();
+            } else {
+                paymentTab.classList.remove('active');
+                donationTab.classList.add('active');
+                paymentContainer.style.display = 'none';
+                donationContainer.style.display = 'block';
+                loadDonationHistory();
+            }
+        }
+        
+        // Load payment history
+        function loadPaymentHistory() {
+            const month = document.getElementById('history-month').value;
+            const year = document.getElementById('history-year').value;
+            const container = document.getElementById('payment-history-container');
+            container.innerHTML = '';
+            
+            let filteredPayments = payments;
+            
+            if (month) {
+                filteredPayments = filteredPayments.filter(p => p.month === month);
+            }
+            
+            if (year) {
+                filteredPayments = filteredPayments.filter(p => p.year == year);
+            }
+            
+            if (filteredPayments.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">কোনো পেমেন্ট ইতিহাস নেই</p>';
+                return;
+            }
+            
+            filteredPayments.forEach(payment => {
+                const paymentItem = document.createElement('div');
+                paymentItem.className = 'history-item';
+                paymentItem.onclick = () => viewReceipt(payment, 'payment');
+                
+                const member = members.find(m => m.id === payment.memberId);
+                const memberId = member ? member.memberId : 'N/A';
+                
+                paymentItem.innerHTML = `
+                    <div>
+                        <strong>${payment.memberName}</strong>
+                        <div class="text-muted">সদস্য আইডি: ${memberId}</div>
+                        <small class="text-muted">${payment.month} ${payment.year}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-success">৳ ${payment.amount}</div>
+                        <small class="text-muted">${formatDate(payment.date)}</small>
+                        <div class="history-actions">
+                            <small class="text-muted">${payment.method}</small>
+                            <button class="delete-btn" onclick="deletePayment('${payment.id}', '${payment.memberId}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(paymentItem);
+            });
+        }
+        
+        // Load donation history
+        function loadDonationHistory() {
+            const container = document.getElementById('donation-history-container');
+            container.innerHTML = '';
+            
+            if (donations.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">কোনো দানের ইতিহাস নেই</p>';
+                return;
+            }
+            
+            donations.forEach(donation => {
+                const donationItem = document.createElement('div');
+                donationItem.className = 'history-item';
+                donationItem.onclick = () => viewReceipt(donation, 'donation');
+                
+                donationItem.innerHTML = `
+                    <div>
+                        <strong>${donation.donorName}</strong>
+                        <div class="text-muted">${donation.purpose || 'দান'}</div>
+                        <small class="text-muted">${formatDate(donation.date)}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="text-success">৳ ${donation.amount}</div>
+                        <div class="history-actions">
+                            <small class="text-muted">${donation.method}</small>
+                            <button class="delete-btn" onclick="deleteDonation('${donation.id}', '${donation.memberId || ''}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(donationItem);
+            });
+        }
+        
+        // View receipt
+        function viewReceipt(item, type) {
+            currentReceipt = { ...item, type };
+            
+            // Populate receipt template
+            document.getElementById('receipt-id').textContent = item.id.substring(0, 8);
+            document.getElementById('receipt-date').textContent = formatDate(item.date);
+            document.getElementById('receipt-amount').textContent = `৳ ${item.amount}`;
+            
+            if (type === 'payment') {
+                document.getElementById('receipt-payer').textContent = item.memberName;
+                document.getElementById('receipt-purpose').textContent = `${item.month} ${item.year} মাসিক ফি`;
+            } else {
+                document.getElementById('receipt-payer').textContent = item.donorName;
+                document.getElementById('receipt-purpose').textContent = item.purpose || 'দান';
+            }
+            
+            document.getElementById('receipt-method').textContent = item.method;
+            
+            showScreen('receipt-screen');
+        }
+        
+        // Download receipt as PDF
+        function downloadReceipt() {
+            if (!currentReceipt) return;
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add receipt content to PDF
+            doc.setFontSize(20);
+            doc.text('টেংরি গোরস্থান', 105, 15, { align: 'center' });
+            doc.setFontSize(16);
+            doc.text('অর্থ প্রাপ্তি রশিদ', 105, 25, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.line(10, 30, 200, 30);
+            
+            doc.text(`রশিদ নং: ${currentReceipt.id.substring(0, 8)}`, 20, 40);
+            doc.text(`তারিখ: ${formatDate(currentReceipt.date)}`, 20, 50);
+            
+            doc.text(`প্রদানকারী: ${currentReceipt.type === 'payment' ? currentReceipt.memberName : currentReceipt.donorName}`, 20, 60);
+            doc.text(`পরিমাণ: ৳ ${currentReceipt.amount}`, 20, 70);
+            doc.text(`এর বাবদ: ${currentReceipt.type === 'payment' ? `${currentReceipt.month} ${currentReceipt.year} মাসিক ফি` : currentReceipt.purpose || 'দান'}`, 20, 80);
+            doc.text(`পদ্ধতি: ${currentReceipt.method}`, 20, 90);
+            
+            doc.line(10, 100, 200, 100);
+            
+            doc.text('স্বাক্ষর', 20, 110);
+            doc.text('টেংরি গোরস্থান কমিটি', 20, 120);
+            
+            // Save the PDF
+            doc.save(`রশিদ_${currentReceipt.id.substring(0, 8)}.pdf`);
+        }
+        
+        // Print receipt
+        function printReceipt() {
+            const receiptElement = document.getElementById('receipt-template');
+            const originalContents = document.body.innerHTML;
+            
+            document.body.innerHTML = receiptElement.innerHTML;
+            window.print();
+            document.body.innerHTML = originalContents;
+            
+            // Reload the page to restore functionality
+            location.reload();
+        }
+        
+        // Generate ID card
+        function generateIDCard() {
+            if (!currentMember) return;
+            
+            // Populate ID card template
+            document.getElementById('id-card-name').textContent = currentMember.name;
+            document.getElementById('id-card-father').textContent = currentMember.father || 'N/A';
+            document.getElementById('id-card-member-id').textContent = currentMember.memberId || 'N/A';
+            document.getElementById('id-card-address').textContent = `${currentMember.village || ''}, ${currentMember.union || ''}, ওয়ার্ড ${currentMember.ward || ''}`;
+            document.getElementById('id-card-blood').textContent = currentMember.bloodGroup || 'N/A';
+            document.getElementById('id-card-issue-date').textContent = new Date().toLocaleDateString('bn-BD');
+            
+            // Set ID card photo
+            const idCardPhoto = document.getElementById('id-card-photo');
+            idCardPhoto.innerHTML = currentMember.photo ? 
+                `<img src="${currentMember.photo}" alt="${currentMember.name}">` : 
+                `<i class="fas fa-user"></i>`;
+            
+            showScreen('id-card-screen');
+        }
+        
+        // Download ID card as PDF
+        function downloadIDCard() {
+            if (!currentMember) return;
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Add ID card content to PDF
+            doc.setFontSize(16);
+            doc.text('টেংরি গোরস্থান', 105, 15, { align: 'center' });
+            doc.setFontSize(14);
+            doc.text('সদস্য পরিচয়পত্র', 105, 25, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.line(10, 30, 200, 30);
+            
+            // Add photo placeholder
+            doc.rect(20, 40, 30, 40);
+            doc.text('ফটো', 35, 60, { align: 'center' });
+            
+            doc.text(`নাম: ${currentMember.name}`, 60, 45);
+            doc.text(`পিতার নাম: ${currentMember.father || 'N/A'}`, 60, 55);
+            doc.text(`সদস্য আইডি: ${currentMember.memberId || 'N/A'}`, 60, 65);
+            doc.text(`ঠিকানা: ${currentMember.village || ''}, ${currentMember.union || ''}, ওয়ার্ড ${currentMember.ward || ''}`, 60, 75);
+            doc.text(`রক্তের গ্রুপ: ${currentMember.bloodGroup || 'N/A'}`, 60, 85);
+            doc.text(`ইস্যু তারিখ: ${new Date().toLocaleDateString('bn-BD')}`, 60, 95);
+            
+            doc.line(10, 105, 200, 105);
+            
+            // Save the PDF
+            doc.save(`আইডি_কার্ড_${currentMember.memberId || currentMember.name}.pdf`);
+        }
+        
+        // Print ID card
+        function printIDCard() {
+            const idCardElement = document.getElementById('id-card-template');
+            const originalContents = document.body.innerHTML;
+            
+            document.body.innerHTML = idCardElement.innerHTML;
+            window.print();
+            document.body.innerHTML = originalContents;
+            
+            // Reload the page to restore functionality
+            location.reload();
+        }
+        
+        // Update default fee
+        function updateDefaultFee() {
+            const defaultFee = document.getElementById('default-fee').value;
+            
+            if (!defaultFee || isNaN(defaultFee)) {
+                alert('সঠিক ফি প্রদান করুন');
+                return;
+            }
+            
+            // Save to local storage or Firestore
+            localStorage.setItem('defaultFee', defaultFee);
+            alert('ডিফল্ট ফি সফলভাবে আপডেট করা হয়েছে');
+        }
+        
+        // Get month name from date
+        function getMonthFromDate(date) {
+            const monthNames = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 
+                               'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+            return monthNames[date.getMonth()];
+        }
+        
+        // Utility function to format date
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleDateString('bn-BD');
+        }
+        
+        // Utility function to toggle loading state
+        function toggleLoading(buttonId, textId, spinnerId, isLoading) {
+            const button = document.getElementById(buttonId);
+            const text = document.getElementById(textId);
+            const spinner = document.getElementById(spinnerId);
+            
+            if (isLoading) {
+                text.style.display = 'none';
+                spinner.style.display = 'inline-block';
+                button.disabled = true;
+            } else {
+                text.style.display = 'inline-block';
+                spinner.style.display = 'none';
+                button.disabled = false;
+            }
+        }
+        
+        // Utility function to show error message
+        function showError(elementId, message, type = 'danger') {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            
+            if (type === 'success') {
+                element.classList.remove('text-danger');
+                element.classList.add('text-success');
+            } else {
+                element.classList.remove('text-success');
+                element.classList.add('text-danger');
+            }
+        }
+        
+        // Utility function to hide error message
+        function hideError(elementId) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
